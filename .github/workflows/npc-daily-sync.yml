@@ -1,0 +1,43 @@
+name: NPC Daily Client Requests Sync
+
+# 6:00 AM UTC = 7:00 AM Nigeria time (WAT) every day.
+# GitHub scheduled runs can start a few minutes late during busy periods.
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Parse and report only; do not write to the database"
+        type: boolean
+        default: false
+      max_items:
+        description: "Max new NPC requests to import this run (1-50)"
+        type: string
+        default: "20"
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install sync dependencies
+        working-directory: scripts/npc-sync
+        run: npm install --omit=dev --no-audit --no-fund
+
+      - name: Sync NPC buyer/renter requests into REIL
+        working-directory: scripts/npc-sync
+        env:
+          NPC_EMAIL: ${{ secrets.NPC_EMAIL }}
+          NPC_PASSWORD: ${{ secrets.NPC_PASSWORD }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          TIDB_ENABLE_SSL: "true"
+          NPC_DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          NPC_MAX_ITEMS: ${{ inputs.max_items || '20' }}
+        run: node sync.mjs

@@ -1,0 +1,12 @@
+{
+  "name": "reil-npc-sync",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Daily sync of Nigeria Property Centre (NPC) buyer/renter property requests into REIL client_requests table (TiDB).",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "mysql2": "^3.11.5"
+  }
+}
